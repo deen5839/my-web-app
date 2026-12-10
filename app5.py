@@ -119,6 +119,8 @@ class CloudAccounting:
 if 'app' not in st.session_state: 
     st.session_state.app = CloudAccounting()
 app = st.session_state.app
+
+
 # ==========================================
 # 3. 登入與側邊欄
 # ==========================================
@@ -164,6 +166,7 @@ with st.sidebar:
         if target_url:
             st.cache_data.clear()  # 清除舊快取，確保抓到最新雲端資料
             app.load_data(target_url)
+            st.session_state["loaded_url"] = target_url
             st.toast("✅ 快取已更新！")
             st.rerun()
         else:
@@ -174,6 +177,11 @@ with st.sidebar:
     if st.session_state.records:
         csv = pd.DataFrame(st.session_state.records).to_csv(index=False).encode('utf-8-sig')
         st.download_button("📥 下載 CSV 備份", data=csv, file_name=f"finance_{date.today()}.csv")
+
+# 登入後自動載入資料（只在首次登入或切換帳號時執行，切換月份不再重複抓取）
+if target_url and st.session_state.get("loaded_url") != target_url:
+    app.load_data(target_url)
+    st.session_state["loaded_url"] = target_url
 
 # ==========================================
 # 4. 主介面顯示
