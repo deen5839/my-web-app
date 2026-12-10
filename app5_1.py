@@ -122,7 +122,12 @@ app = st.session_state.app
 # ==========================================
 params = st.query_params
 url_id = params.get("s")
-auto_url = f"https://docs.google.com/spreadsheets/d/{url_id}/edit" if url_id else None
+
+# 優先從 session_state 讀取，若無再從網址參數還原
+if "target_url" not in st.session_state:
+    st.session_state["target_url"] = (
+        f"https://docs.google.com/spreadsheets/d/{url_id}/edit" if url_id else None
+    )
 
 FRIENDS_DB = {
     "管理員 (本人)": {"id": "1dKLbifoTDOgeUPWasPmcbgl4wLu0_V6hHnCpropVs4k", "pin": "0526"},
@@ -131,13 +136,12 @@ FRIENDS_DB = {
     "DEEN": {"id": "1qnZFy57PcP9E0wbsMLA94-50odiORi7RJ6pXGFTZxiI", "pin": "7159"},
 }
 
-target_url = auto_url
+target_url = st.session_state["target_url"]
 
 with st.sidebar:
     st.header("🔐 系統登入")
     
-    if auto_url:
-        target_url = auto_url
+    if target_url:
         if st.button("🚪 登出系統"):
             st.query_params.clear()
             st.session_state.clear()
@@ -147,13 +151,16 @@ with st.sidebar:
         if user_choice in FRIENDS_DB:
             user_pin = st.text_input("通行碼", type="password")
             if user_pin == FRIENDS_DB[user_choice]["pin"]:
-                st.query_params["s"] = FRIENDS_DB[user_choice]['id']
+                chosen_id = FRIENDS_DB[user_choice]["id"]
+                st.session_state["target_url"] = f"https://docs.google.com/spreadsheets/d/{chosen_id}/edit"
+                st.query_params["s"] = chosen_id
                 st.rerun()
     
     st.divider()
     
     if st.button("🔄 刷新雲端資料"): 
         if target_url:
+            st.cache_data.clear()  # 清除舊快取，確保抓到最新雲端資料
             app.load_data(target_url)
             st.toast("✅ 快取已更新！")
             st.rerun()
