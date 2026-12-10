@@ -352,13 +352,25 @@ if target_url:
                         hole=0.4
                     )
                     fig_pie.update_traces(
-                        textposition='outside',
-                        textinfo='percent+label'
+                        textposition='inside',
+                        textinfo='percent',
+                        texttemplate='%{percent:.1%}',
+                        insidetextorientation='horizontal',
+                        hovertemplate='<b>%{label}</b><br>金額：NT$ %{value:,.0f}<br>佔比：%{percent:.1%}<extra></extra>'
                     )
                     fig_pie.update_layout(
-                        height=380,
-                        showlegend=False,
-                        margin=dict(t=60, b=30, l=40, r=40)
+                        height=400,
+                        uniformtext_minsize=10,
+                        uniformtext_mode='hide',
+                        legend=dict(
+                            orientation="h",
+                            yanchor="top",
+                            y=-0.05,
+                            xanchor="center",
+                            x=0.5,
+                            title_text=""
+                        ),
+                        margin=dict(t=60, b=60, l=10, r=10)
                     )
                     st.plotly_chart(fig_pie, use_container_width=True)
                 else:
@@ -377,8 +389,11 @@ if target_url:
                         title=f"{now.year} 當年收支趨勢對比",
                         color_discrete_map={'收入': '#2ca02c', '支出': '#d62728'}
                     )
+                    fig_bar.update_traces(
+                        hovertemplate='<b>%{x}</b> (%{fullData.name})<br>金額：NT$ %{y:,.0f}<extra></extra>'
+                    )
                     fig_bar.update_layout(
-                        height=380,
+                        height=400,
                         xaxis_title="",
                         yaxis_title="金額",
                         legend=dict(
@@ -389,7 +404,7 @@ if target_url:
                             x=1,
                             title_text=""
                         ),
-                        margin=dict(t=60, b=30, l=40, r=20)
+                        margin=dict(t=60, b=60, l=40, r=20)
                     )
                     fig_bar.update_yaxes(tickformat=",d")
                     st.plotly_chart(fig_bar, use_container_width=True)
