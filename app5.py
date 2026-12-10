@@ -356,19 +356,45 @@ if target_url:
                         textinfo='percent+label'
                     )
                     fig_pie.update_layout(
+                        height=380,
                         showlegend=False,
-                        margin=dict(t=50, b=30, l=40, r=40)
+                        margin=dict(t=60, b=30, l=40, r=40)
                     )
                     st.plotly_chart(fig_pie, use_container_width=True)
                 else:
                     st.info("該月尚無支出紀錄")
+
             with g2:
                 curr_year_df = df[df['date_obj'].dt.year == now.year]
                 if not curr_year_df.empty:
                     month_group = curr_year_df.groupby(['month_key', 'type'])['amount'].sum().reset_index()
-                    st.plotly_chart(px.bar(month_group, x='month_key', y='amount', color='type', barmode='group', 
-                                           title=f"{now.year} 當年收支趨勢對比", color_discrete_map={'收入':'#2ca02c', '支出':'#d62728'}), use_container_width=True)
-                else: st.info(f"{now.year} 年尚無收支紀錄")
+                    fig_bar = px.bar(
+                        month_group,
+                        x='month_key',
+                        y='amount',
+                        color='type',
+                        barmode='group',
+                        title=f"{now.year} 當年收支趨勢對比",
+                        color_discrete_map={'收入': '#2ca02c', '支出': '#d62728'}
+                    )
+                    fig_bar.update_layout(
+                        height=380,
+                        xaxis_title="",
+                        yaxis_title="金額",
+                        legend=dict(
+                            orientation="h",
+                            yanchor="bottom",
+                            y=1.02,
+                            xanchor="right",
+                            x=1,
+                            title_text=""
+                        ),
+                        margin=dict(t=60, b=30, l=40, r=20)
+                    )
+                    fig_bar.update_yaxes(tickformat=",d")
+                    st.plotly_chart(fig_bar, use_container_width=True)
+                else:
+                    st.info(f"{now.year} 年尚無收支紀錄")
             
             st.subheader(f"📈 {selected_month} 每日資產成長曲線")
             df['net_val'] = df.apply(lambda x: x['amount'] if x['type'] == '收入' else -x['amount'], axis=1)
