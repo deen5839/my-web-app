@@ -344,9 +344,24 @@ if target_url:
             with g1:
                 m_exp_df = m_df[m_df['type'] == '支出']
                 if not m_exp_df.empty:
-                    st.plotly_chart(px.pie(m_exp_df.groupby('category')['amount'].sum().reset_index(), 
-                                           values='amount', names='category', title=f"{selected_month} 支出分布", hole=0.4), use_container_width=True)
-                else: st.info("該月尚無支出紀錄")
+                    fig_pie = px.pie(
+                        m_exp_df.groupby('category')['amount'].sum().reset_index(),
+                        values='amount',
+                        names='category',
+                        title=f"{selected_month} 支出分布",
+                        hole=0.4
+                    )
+                    fig_pie.update_traces(
+                        textposition='outside',
+                        textinfo='percent+label'
+                    )
+                    fig_pie.update_layout(
+                        showlegend=False,
+                        margin=dict(t=50, b=30, l=40, r=40)
+                    )
+                    st.plotly_chart(fig_pie, use_container_width=True)
+                else:
+                    st.info("該月尚無支出紀錄")
             with g2:
                 curr_year_df = df[df['date_obj'].dt.year == now.year]
                 if not curr_year_df.empty:
