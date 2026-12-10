@@ -190,9 +190,6 @@ if 'budget' not in st.session_state:
     st.session_state.budget = 30000.0
 
 if target_url:
-    if not st.session_state.records: 
-        app.load_data(target_url)
-    
     df = pd.DataFrame(st.session_state.records)
     
     if not df.empty and search_query:
@@ -212,7 +209,7 @@ if target_url:
     
     tab1, tab2, tab3 = st.tabs(["➕ 快速記帳", "📈 數據分析", "📋 歷史明細"])
 
- # --- Tab 1: 記帳 (版本計數器強制清空版) ---
+    # --- Tab 1: 記帳 (版本計數器強制清空版) ---
     with tab1:
         # 初始化輸入欄位版本號
         if "input_version" not in st.session_state:
@@ -241,7 +238,7 @@ if target_url:
             default_date = (
                 datetime.strptime(edit_item["date"], "%Y-%m-%d").date()
                 if edit_item
-                else date.today()
+                else tw_now.date()
             )
             r_date = st.date_input(
                 "日期", default_date,
@@ -313,7 +310,7 @@ if target_url:
         if not df.empty:
             df['date_obj'] = pd.to_datetime(df['date'])
             df = df.sort_values('date_obj')
-            now = datetime.now()
+            now = tw_now
             
             st.markdown(f"# 🏆 {now.year} 年度全局報告")
             year_df = df[df['date_obj'].dt.year == now.year]
