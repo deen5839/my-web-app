@@ -74,6 +74,8 @@ class CloudAccounting:
             
     def save_data(self, sheet_url=None):
         if not sheet_url:
+            sheet_url = st.session_state.get("target_url")
+        if not sheet_url:
             url_id = st.query_params.get("s")
             if url_id:
                 sheet_url = (
@@ -95,6 +97,7 @@ class CloudAccounting:
             self.conn.update(
                 spreadsheet=sheet_url, worksheet="Sheet1", data=df
             )
+            st.cache_data.clear()  # 寫入成功後立刻清除舊快取，確保下次讀取抓到最新資料
             st.toast("✅ 雲端同步成功！")
             return True
         except Exception as e:
@@ -116,7 +119,6 @@ class CloudAccounting:
 if 'app' not in st.session_state: 
     st.session_state.app = CloudAccounting()
 app = st.session_state.app
-
 # ==========================================
 # 3. 登入與側邊欄
 # ==========================================
