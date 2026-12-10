@@ -40,9 +40,9 @@ class CloudAccounting:
         if not self.is_connected or not sheet_url:
             return []
         try:
-            # 💡 關鍵修正：強制清除快取 ttl=0，確保切換帳號時一定會抓取對應試算表
+            # 改用 ttl=600（快取 10 分鐘）；不同 sheet_url 本身就會分開快取，切換帳號不會讀錯
             df = self.conn.read(
-                spreadsheet=sheet_url, worksheet="Sheet1", ttl=0
+                spreadsheet=sheet_url, worksheet="Sheet1", ttl=600
             )
             if df is not None and not df.empty:
                 # 確保必要欄位存在
@@ -71,8 +71,10 @@ class CloudAccounting:
             st.error(f"⚠️ 讀取資料失敗：{e}")
             st.session_state.records = []
             return []
-
+            
     def save_data(self, sheet_url=None):
+        if not sheet_url:
+            sheet_url = st.session_state.get("target_url")
         if not sheet_url:
             url_id = st.query_params.get("s")
             if url_id:
@@ -95,6 +97,7 @@ class CloudAccounting:
             self.conn.update(
                 spreadsheet=sheet_url, worksheet="Sheet1", data=df
             )
+            st.cache_data.clear()  # 寫入成功後立刻清除舊快取，確保下次讀取抓到最新資料
             st.toast("✅ 雲端同步成功！")
             return True
         except Exception as e:
@@ -116,6 +119,7 @@ class CloudAccounting:
 if 'app' not in st.session_state: 
     st.session_state.app = CloudAccounting()
 app = st.session_state.app
+
 
 # ==========================================
 # 3. 登入與側邊欄
@@ -162,6 +166,7 @@ with st.sidebar:
         if target_url:
             st.cache_data.clear()  # 清除舊快取，確保抓到最新雲端資料
             app.load_data(target_url)
+            st.session_state["loaded_url"] = target_url
             st.toast("✅ 快取已更新！")
             st.rerun()
         else:
@@ -172,6 +177,11 @@ with st.sidebar:
     if st.session_state.records:
         csv = pd.DataFrame(st.session_state.records).to_csv(index=False).encode('utf-8-sig')
         st.download_button("📥 下載 CSV 備份", data=csv, file_name=f"finance_{date.today()}.csv")
+
+# 登入後自動載入資料（只在首次登入或切換帳號時執行，切換月份不再重複抓取）
+if target_url and st.session_state.get("loaded_url") != target_url:
+    app.load_data(target_url)
+    st.session_state["loaded_url"] = target_url
 
 # ==========================================
 # 4. 主介面顯示
