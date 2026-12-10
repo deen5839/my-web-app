@@ -40,9 +40,9 @@ class CloudAccounting:
         if not self.is_connected or not sheet_url:
             return []
         try:
-            # 💡 關鍵修正：強制清除快取 ttl=0，確保切換帳號時一定會抓取對應試算表
+            # 改用 ttl=600（快取 10 分鐘）；不同 sheet_url 本身就會分開快取，切換帳號不會讀錯
             df = self.conn.read(
-                spreadsheet=sheet_url, worksheet="Sheet1", ttl=0
+                spreadsheet=sheet_url, worksheet="Sheet1", ttl=600
             )
             if df is not None and not df.empty:
                 # 確保必要欄位存在
@@ -71,7 +71,7 @@ class CloudAccounting:
             st.error(f"⚠️ 讀取資料失敗：{e}")
             st.session_state.records = []
             return []
-
+            
     def save_data(self, sheet_url=None):
         if not sheet_url:
             url_id = st.query_params.get("s")
